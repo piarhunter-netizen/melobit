@@ -156,15 +156,15 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <Link href="/create" className="btn-accent inline-flex items-center gap-2 px-6 py-3 text-[15px]">
               <PlusCircle className="w-4 h-4" />
-              <span>Создать трек бесплатно</span>
+              <span>Создать трек</span>
             </Link>
             <Link href="/tariffs" className="btn-accent-outline inline-flex items-center justify-center px-6 py-3 text-[15px]">
               Тарифы
             </Link>
           </div>
-          <p className="text-xs font-medium flex items-center gap-1.5" style={{ color: "var(--accent)" }}>
-            <Gift className="w-3.5 h-3.5 shrink-0" />
-            <span>Дарим 12 токенов после регистрации — хватит на 1 полную генерацию (2 песни)</span>
+          <p className="text-xs font-medium flex items-center gap-1.5" style={{ color: "var(--text-muted)" }}>
+            <ShieldCheck className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--accent)" }} />
+            <span>От 15,6 ₽ за готовый трек · Оплата картами РФ и СБП (54-ФЗ)</span>
           </p>
         </div>
 

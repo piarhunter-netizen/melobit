@@ -60,9 +60,9 @@ class Settings(BaseSettings):
     ROBOKASSA_VAT: str = "none"
     ALLOW_SANDBOX_PAYMENTS: bool = True
 
-    # Billing rules (matches Sunobit model by default + 1 free song on signup with anti-abuse)
+    # Billing rules (paid-only by default — no free welcome tokens)
     REQUIRE_SUBSCRIPTION_FOR_PACKS: bool = True
-    WELCOME_FREE_TOKENS: int = 12
+    WELCOME_FREE_TOKENS: int = 0
     MAX_FREE_WELCOME_PER_IP: int = 1
     REFERRAL_BONUS_TOKENS: int = 12
 

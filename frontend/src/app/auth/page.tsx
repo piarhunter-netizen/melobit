@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useEffect, useState } from "react";
-import { Eye, EyeOff, Gift } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { apiFetch, APP_NAME, IS_DEMO_MODE } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 
@@ -68,12 +68,6 @@ function AuthInner() {
           <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
             Войдите, чтобы создавать треки и сохранять историю
           </p>
-          <div
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold mt-1"
-            style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent)" }}
-          >
-            <Gift className="w-3.5 h-3.5" /> 12 токенов бесплатно — хватит на 1 генерацию (2 трека)
-          </div>
           {IS_DEMO_MODE && (
             <p className="text-[11px] pt-1" style={{ color: "var(--text-muted)" }}>
               Демо-режим: подойдёт любой email и пароль (например, demo@melobit.ru / 123456)

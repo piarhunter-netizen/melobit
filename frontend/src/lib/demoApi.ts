@@ -9,7 +9,7 @@ import type {
   User,
 } from "./api";
 
-const STORAGE_KEY = "melobit_gh_demo_state_v1";
+const STORAGE_KEY = "melobit_gh_demo_state_v2";
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 export const DEMO_STATIC_TRACK_IDS = [
@@ -365,7 +365,7 @@ export async function handleDemoApiFetch<T>(path: string, options: RequestInit =
       legal_email: "support@example.com",
       provider_mode: "demo",
       sandbox_payments: true,
-      welcome_free_tokens: 12,
+      welcome_free_tokens: 0,
       referral_bonus_tokens: 12,
     } as T;
   }
@@ -390,23 +390,13 @@ export async function handleDemoApiFetch<T>(path: string, options: RequestInit =
       avatar_url: null,
       bio: "Демо-аккаунт для тестирования платформы MeloBit.",
       banner_style: "sunset",
-      token_balance: 12,
+      token_balance: 0,
       referral_code: "DEMO2026",
       has_active_subscription: false,
       subscription: null,
       created_at: new Date().toISOString(),
     };
     state.user = demoUser;
-    if (state.transactions.length === 0) {
-      state.transactions.push({
-        id: "tx-welcome",
-        amount: 12,
-        balance_after: 12,
-        kind: "welcome_bonus",
-        description: "Приветственный бонус: 1 бесплатная генерация (2 трека)",
-        created_at: new Date().toISOString(),
-      });
-    }
     saveState(state);
     return { access_token: "demo-jwt-token", token_type: "bearer", user: demoUser } as T;
   }

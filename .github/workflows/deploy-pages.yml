@@ -30,6 +30,66 @@ jobs:
         id: pages
         uses: actions/configure-pages@v5
 
+      - name: Fetch real Suno V6 showcase MP3s & covers from VPS
+        working-directory: ./frontend
+        run: |
+          python3 - << 'PY'
+          import json, os, urllib.request
+
+          VPS = "http://147.78.66.109"
+          out_dir = os.path.join("public", "demo-media")
+          os.makedirs(out_dir, exist_ok=True)
+
+          try:
+              with urllib.request.urlopen(f"{VPS}/api/tracks?sort=trending&limit=20", timeout=20) as resp:
+                  tracks = json.loads(resp.read().decode("utf-8"))
+          except Exception as e:
+              print(f"Warning: failed to fetch tracks from VPS: {e}")
+              raise SystemExit(0)
+
+          # Match our 4 showcase slots by title keywords first, then fill any remaining slots
+          keywords = ["Неоновый", "Гроза", "Ночной", "Рождения"]
+          selected = [None, None, None, None]
+          used_ids = set()
+
+          for idx, kw in enumerate(keywords):
+              for tr in tracks:
+                  title = tr.get("title") or ""
+                  if kw.lower() in title.lower() and "Альтернативная" not in title and tr.get("audio_url"):
+                      selected[idx] = tr
+                      used_ids.add(tr["id"])
+                      break
+
+          for idx in range(4):
+              if selected[idx] is None:
+                  for tr in tracks:
+                      if tr["id"] not in used_ids and tr.get("audio_url"):
+                          selected[idx] = tr
+                          used_ids.add(tr["id"])
+                          break
+
+          saved = 0
+          for idx, tr in enumerate(selected, start=1):
+              if not tr:
+                  continue
+              audio_url = tr.get("audio_url") or ""
+              cover_url = tr.get("cover_url") or ""
+              if audio_url and not audio_url.startswith("http"):
+                  audio_url = f"{VPS}{audio_url}"
+              if cover_url and not cover_url.startswith("http"):
+                  cover_url = f"{VPS}{cover_url}"
+              try:
+                  urllib.request.urlretrieve(audio_url, os.path.join(out_dir, f"track-{idx}.mp3"))
+                  if cover_url:
+                      urllib.request.urlretrieve(cover_url, os.path.join(out_dir, f"cover-{idx}.jpg"))
+                  print(f"Downloaded track-{idx}.mp3 ({tr.get('title')})")
+                  saved += 1
+              except Exception as e:
+                  print(f"Warning: failed downloading track-{idx}: {e}")
+
+          print(f"Total real Suno V6 tracks bundled: {saved}")
+          PY
+
       - name: Install frontend dependencies
         working-directory: ./frontend
         run: npm install --no-audit --no-fund
@@ -47,7 +107,7 @@ jobs:
             export NEXT_PUBLIC_BASE_PATH="/${REPO_NAME}"
           fi
 
-          if [ -f "public/demo-media/track-1.mp3" ]; then
+          if [ -f "public/demo-media/track-1.mp3" ] && [ -s "public/demo-media/track-1.mp3" ]; then
             export NEXT_PUBLIC_HAS_DEMO_MP3="true"
             echo "Found bundled Suno V6 demo MP3s — enabling real audio playback."
           else

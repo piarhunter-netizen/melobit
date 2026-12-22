@@ -65,8 +65,8 @@ if ($status) {
 
 # 4. Push to GitHub
 Write-Host "`n[4/4] Pushing to $RepoUrl ..." -ForegroundColor Yellow
-$existingRemote = git remote get-url origin 2>$null
-if ($LASTEXITCODE -eq 0 -and $existingRemote) {
+$remotes = @(git remote)
+if ($remotes -contains "origin") {
   git remote set-url origin $RepoUrl
 } else {
   git remote add origin $RepoUrl
