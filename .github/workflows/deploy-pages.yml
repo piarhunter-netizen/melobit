@@ -1,0 +1,76 @@
+name: Deploy MeloBit Demo to GitHub Pages
+
+on:
+  push:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Install frontend dependencies
+        working-directory: ./frontend
+        run: npm install --no-audit --no-fund
+
+      - name: Build static interactive demo
+        working-directory: ./frontend
+        env:
+          NEXT_PUBLIC_DEMO_MODE: "true"
+          NEXT_PUBLIC_APP_NAME: "MeloBit"
+        run: |
+          REPO_NAME="${{ github.event.repository.name }}"
+          if [[ "$REPO_NAME" == *.github.io ]]; then
+            export NEXT_PUBLIC_BASE_PATH=""
+          else
+            export NEXT_PUBLIC_BASE_PATH="/${REPO_NAME}"
+          fi
+
+          if [ -f "public/demo-media/track-1.mp3" ]; then
+            export NEXT_PUBLIC_HAS_DEMO_MP3="true"
+            echo "Found bundled Suno V6 demo MP3s — enabling real audio playback."
+          else
+            export NEXT_PUBLIC_HAS_DEMO_MP3="false"
+            echo "No bundled MP3s found — using built-in browser WAV synthesizer."
+          fi
+
+          echo "Building static export with basePath=${NEXT_PUBLIC_BASE_PATH}"
+          npm run build
+          touch out/.nojekyll
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./frontend/out
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
