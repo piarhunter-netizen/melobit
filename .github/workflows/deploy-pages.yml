@@ -40,6 +40,10 @@ jobs:
           out_dir = os.path.join("public", "demo-media")
           os.makedirs(out_dir, exist_ok=True)
 
+          if os.path.exists(os.path.join(out_dir, "track-1.mp3")) and os.path.getsize(os.path.join(out_dir, "track-1.mp3")) > 10000:
+              print("Local demo-media MP3s already present in repo — skipping VPS fetch.")
+              raise SystemExit(0)
+
           try:
               with urllib.request.urlopen(f"{VPS}/api/tracks?sort=trending&limit=20", timeout=20) as resp:
                   tracks = json.loads(resp.read().decode("utf-8"))

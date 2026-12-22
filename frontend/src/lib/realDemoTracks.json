@@ -1,0 +1,32 @@
+[
+  {
+    "id": "demo-1",
+    "slot": 1,
+    "title": "Огни на мостах",
+    "genre": "Поп",
+    "style_tags": "modern Russian pop, catchy chorus, clean studio vocal, deep bass, 122 BPM",
+    "lyrics": "[Verse 1]\nБелые ночи, огни на мостах,\nВетер играет в открытых окнах.\nМузыка льётся из сердца в такт,\nМы зажигаем этот вечер так.\n\n[Chorus]\nЛетим по городу до самого утра,\nСвобода, ритм и тёплые ветра!\nПусть этот бит звучит сильней,\nМы создаём свой новый день!",
+    "prompt": "Огни на мостах",
+    "model_version": "suno_v6",
+    "duration_sec": 105,
+    "plays_count": 284,
+    "likes_count": 42,
+    "gift_recipient": null,
+    "gift_message": null
+  },
+  {
+    "id": "demo-2",
+    "slot": 2,
+    "title": "Огни на мостах (Версия 2)",
+    "genre": "Поп",
+    "style_tags": "modern Russian pop, catchy chorus, clean studio vocal, deep bass, 122 BPM",
+    "lyrics": "[Verse 1]\nБелые ночи, огни на мостах,\nВетер играет в открытых окнах.\nМузыка льётся из сердца в такт,\nМы зажигаем этот вечер так.\n\n[Chorus]\nЛетим по городу до самого утра,\nСвобода, ритм и тёплые ветра!\nПусть этот бит звучит сильней,\nМы создаём свой новый день!",
+    "prompt": "Огни на мостах",
+    "model_version": "suno_v6",
+    "duration_sec": 140,
+    "plays_count": 196,
+    "likes_count": 31,
+    "gift_recipient": null,
+    "gift_message": null
+  }
+]

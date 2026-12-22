@@ -8,8 +8,9 @@ import type {
   TrackComment,
   User,
 } from "./api";
+import rawRealDemoTracks from "./realDemoTracks.json";
 
-const STORAGE_KEY = "melobit_gh_demo_state_v2";
+const STORAGE_KEY = "melobit_gh_demo_state_v4";
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 export const DEMO_STATIC_TRACK_IDS = [
@@ -115,99 +116,34 @@ const STUDIO_AUTHOR = {
 function initialTracks(): Track[] {
   const now = new Date().toISOString();
   const hasRealMedia = process.env.NEXT_PUBLIC_HAS_DEMO_MP3 === "true";
-  const audioFor = (idx: number) =>
-    hasRealMedia ? `${BASE_PATH}/demo-media/track-${idx}.mp3` : getSynthWavUrl(idx);
-  const coverFor = (idx: number, title: string, genre: string, c1: string, c2: string, bg: string) =>
-    hasRealMedia ? `${BASE_PATH}/demo-media/cover-${idx}.jpg` : makeCoverSvgDataUri(title, genre, c1, c2, bg);
+  if (!hasRealMedia) return [];
 
-  return [
-    {
-      id: "demo-1",
+  const list = Array.isArray(rawRealDemoTracks) ? (rawRealDemoTracks as Array<Record<string, unknown>>) : [];
+  return list.map((item, index) => {
+    const slot = Number(item.slot || index + 1);
+    return {
+      id: String(item.id || `demo-${slot}`),
       job_id: null,
-      title: "Неоновый рассвет",
-      genre: "Поп",
-      style_tags: "modern Russian synthpop, catchy chorus, female vocal, club mix, 124 BPM",
-      lyrics:
-        "[Verse 1]\nФонари погасли, город спит в тиши,\nНо в наушниках ритм нашей души.\nОгни проспектов зовут нас вперёд,\nИ эта музыка сердце зажжёт.\n\n[Chorus]\nНеоновый рассвет зажигает огни,\nМы танцуем до утра — только я и ты!",
-      prompt: "Неоновый рассвет",
-      model_version: "suno_v6",
-      duration_sec: 50,
-      audio_url: audioFor(1),
+      title: String(item.title || `Трек ${slot}`),
+      genre: String(item.genre || "Поп"),
+      style_tags: String(item.style_tags || "Suno V6, studio mix"),
+      lyrics: item.lyrics ? String(item.lyrics) : null,
+      prompt: String(item.prompt || item.title || ""),
+      model_version: String(item.model_version || "suno_v6"),
+      duration_sec: Number(item.duration_sec || 120),
+      audio_url: `${BASE_PATH}/demo-media/track-${slot}.mp3`,
       wav_url: null,
-      cover_url: coverFor(1, "Неоновый рассвет", "Поп", "#ff662e", "#ec4899", "#141120"),
+      cover_url: `${BASE_PATH}/demo-media/cover-${slot}.jpg`,
       is_public: true,
-      plays_count: 1485,
-      likes_count: 204,
+      plays_count: Number(item.plays_count || 120),
+      likes_count: Number(item.likes_count || 18),
       liked_by_me: false,
+      gift_recipient: item.gift_recipient ? String(item.gift_recipient) : null,
+      gift_message: item.gift_message ? String(item.gift_message) : null,
       author: { ...STUDIO_AUTHOR },
       created_at: now,
-    },
-    {
-      id: "demo-2",
-      job_id: null,
-      title: "Гроза над Балтикой",
-      genre: "Рок",
-      style_tags: "Russian alternative rock, driving electric guitars, live drums, male vocal, 134 BPM",
-      lyrics:
-        "[Verse 1]\nВетер с моря рвёт паруса,\nВ тёмном небе гремит гроза.\nСквозь солёный дождь и холодный шторм\nМы идём туда, где наш светлый дом.\n\n[Chorus]\nГроза над Балтикой, держи штурвал сильней!\nМы не боимся самых тёмных дней!",
-      prompt: "Гроза над Балтикой",
-      model_version: "suno_v6",
-      duration_sec: 52,
-      audio_url: audioFor(2),
-      wav_url: null,
-      cover_url: coverFor(2, "Гроза над Балтикой", "Рок", "#f97316", "#b91c1c", "#18181b"),
-      is_public: true,
-      plays_count: 1197,
-      likes_count: 176,
-      liked_by_me: false,
-      author: { ...STUDIO_AUTHOR },
-      created_at: now,
-    },
-    {
-      id: "demo-3",
-      job_id: null,
-      title: "Ночной проспект",
-      genre: "Рэп / Хип-хоп",
-      style_tags: "modern Russian hip-hop, deep 808 bass, atmospheric night synth, male rap, 94 BPM",
-      lyrics:
-        "[Verse 1]\nМокрый асфальт отражает огни витрин,\nКаждый шаг к мечте — я здесь не один.\n\n[Chorus]\nНочной проспект, дымка над рекой,\nМой бит летит над сонною Москвой.",
-      prompt: "Ночной проспект",
-      model_version: "suno_v6",
-      duration_sec: 59,
-      audio_url: audioFor(3),
-      wav_url: null,
-      cover_url: coverFor(3, "Ночной проспект", "Рэп / Хип-хоп", "#0ea5e9", "#6366f1", "#0f172a"),
-      is_public: true,
-      plays_count: 985,
-      likes_count: 142,
-      liked_by_me: false,
-      author: { ...STUDIO_AUTHOR },
-      created_at: now,
-    },
-    {
-      id: "demo-4",
-      job_id: null,
-      title: "С Днём Рождения, Анна!",
-      genre: "Поздравление",
-      style_tags: "warm festive Russian pop, upbeat acoustic guitar, joyful vocal, 118 BPM",
-      lyrics:
-        "[Verse 1]\nСегодня праздник ярче всех огней,\nМы собрались поздравить от души!\n\n[Chorus]\nС Днём Рождения, Анна, сияй ярче звёзд!\nПусть сбываются сотни желаний и грёз!",
-      prompt: "Поздравление для Анны",
-      model_version: "suno_v6",
-      duration_sec: 34,
-      audio_url: audioFor(4),
-      wav_url: null,
-      cover_url: coverFor(4, "С Днём Рождения!", "Поздравление", "#ff662e", "#f59e0b", "#1c1311"),
-      is_public: true,
-      plays_count: 764,
-      likes_count: 119,
-      liked_by_me: false,
-      gift_recipient: "Анна",
-      gift_message: "С Днём Рождения! Пусть этот год будет полон ярких эмоций, тепла и настоящей музыки!",
-      author: { ...STUDIO_AUTHOR },
-      created_at: now,
-    },
-  ];
+    };
+  });
 }
 
 interface DemoState {
@@ -713,10 +649,11 @@ export async function handleDemoApiFetch<T>(path: string, options: RequestInit =
     const now = new Date().toISOString();
 
     const hasRealMedia = process.env.NEXT_PUBLIC_HAS_DEMO_MP3 === "true";
+    const realCount = Array.isArray(rawRealDemoTracks) && rawRealDemoTracks.length > 0 ? rawRealDemoTracks.length : 2;
     const existingGenCount = state.jobs.length * 2;
     const makeDemoTrack = (idx: number): Track => {
       const slotNum = ((existingGenCount + idx - 1) % 6) + 1;
-      const mediaNum = ((existingGenCount + idx - 1) % 4) + 1;
+      const mediaNum = ((existingGenCount + idx - 1) % realCount) + 1;
       return {
         id: `demo-gen-${slotNum}`,
         job_id: jobId,
