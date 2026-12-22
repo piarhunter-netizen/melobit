@@ -52,6 +52,7 @@ export interface User {
   token_balance: number;
   referral_code: string;
   has_active_subscription: boolean;
+  is_admin?: boolean;
   subscription?: Subscription | null;
   created_at: string;
 }

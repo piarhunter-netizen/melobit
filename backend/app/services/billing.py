@@ -27,6 +27,20 @@ SUBSCRIPTION_TARIFF = TariffItemOut(
 
 TOKEN_PACKS: list[TariffItemOut] = [
     TariffItemOut(
+        code="pack_single",
+        name="Разовая генерация",
+        kind="token_pack",
+        price_rub=149,
+        tokens=12,
+        generations_approx=1,
+        tracks_approx=2,
+        price_per_token=12.42,
+        discount_percent=0,
+        badge="БЕЗ ПОДПИСКИ",
+        requires_subscription=False,
+        description="1 полная генерация (2 готовых варианта песни + обложки) без подписки и автосписаний.",
+    ),
+    TariffItemOut(
         code="pack_start",
         name="Старт",
         kind="token_pack",

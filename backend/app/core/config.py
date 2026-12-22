@@ -74,6 +74,9 @@ class Settings(BaseSettings):
     TELEGRAM_BOT_TOKEN: str = ""
     TELEGRAM_BOT_USERNAME: str = ""
 
+    # Admin access (comma-separated emails with /admin access)
+    ADMIN_EMAILS: str = ""
+
     # Legal
     LEGAL_ENTITY_NAME: str = "ИП Иванов Иван Иванович"
     LEGAL_INN: str = "000000000000"

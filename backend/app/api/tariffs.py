@@ -47,8 +47,8 @@ async def create_payment(
 ):
     tariff = get_tariff_or_404(req.tariff_code)
 
-    # Exact Sunobit monetization rule: token packs require an active subscription (configurable)
-    if tariff.kind == "token_pack" and settings.REQUIRE_SUBSCRIPTION_FOR_PACKS:
+    # Discounted token packs require an active subscription; single trial pack (requires_subscription=False) is open to all
+    if tariff.kind == "token_pack" and tariff.requires_subscription and settings.REQUIRE_SUBSCRIPTION_FOR_PACKS:
         active_sub = await get_active_subscription(db, user.id)
         if not active_sub:
             raise HTTPException(

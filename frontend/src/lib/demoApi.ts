@@ -10,7 +10,7 @@ import type {
 } from "./api";
 import rawRealDemoTracks from "./realDemoTracks.json";
 
-const STORAGE_KEY = "melobit_gh_demo_state_v4";
+const STORAGE_KEY = "melobit_gh_demo_state_v5";
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 export const DEMO_STATIC_TRACK_IDS = [
@@ -223,6 +223,20 @@ const DEMO_TARIFFS: TariffsResponse = {
   },
   token_packs: [
     {
+      code: "pack_single",
+      name: "Разовая генерация",
+      kind: "token_pack",
+      price_rub: 149,
+      tokens: 12,
+      generations_approx: 1,
+      tracks_approx: 2,
+      price_per_token: 12.42,
+      discount_percent: 0,
+      badge: "БЕЗ ПОДПИСКИ",
+      requires_subscription: false,
+      description: "1 полная генерация (2 готовых варианта песни + обложки) без подписки и автосписаний.",
+    },
+    {
       code: "pack_start",
       name: "Старт",
       kind: "token_pack",
@@ -329,6 +343,7 @@ export async function handleDemoApiFetch<T>(path: string, options: RequestInit =
       token_balance: 0,
       referral_code: "DEMO2026",
       has_active_subscription: false,
+      is_admin: true,
       subscription: null,
       created_at: new Date().toISOString(),
     };
@@ -351,7 +366,7 @@ export async function handleDemoApiFetch<T>(path: string, options: RequestInit =
     if (!state.user) throw new Error("Необходима авторизация");
     const all = [DEMO_TARIFFS.subscription, ...DEMO_TARIFFS.token_packs];
     const tariff = all.find((t) => t.code === body.tariff_code) || DEMO_TARIFFS.subscription;
-    if (tariff.kind === "token_pack" && !state.user.has_active_subscription) {
+    if (tariff.kind === "token_pack" && tariff.requires_subscription && !state.user.has_active_subscription) {
       throw new Error("Покупка выгодных пакетов токенов доступна после оформления подписки PRO (399 ₽/мес).");
     }
     const invId = state.nextInvId++;
@@ -712,6 +727,114 @@ export async function handleDemoApiFetch<T>(path: string, options: RequestInit =
     });
     saveState(state);
     return job as T;
+  }
+
+  // Admin Demo endpoints
+  if (cleanPath === "/api/admin/overview") {
+    return {
+      total_users: state.user ? 2 : 1,
+      active_subscriptions: state.user?.has_active_subscription ? 2 : 1,
+      total_revenue_rub: 2480,
+      revenue_30d_rub: 2480,
+      paid_orders: 9,
+      total_jobs: state.jobs.length + 14,
+      completed_jobs: state.jobs.length + 14,
+      failed_jobs: 0,
+      total_tracks: state.tracks.length,
+      kie_credits: 480,
+      provider_mode: "demo (Suno V6)",
+      welcome_free_tokens: 0,
+      sandbox_payments: true,
+    } as T;
+  }
+
+  if (cleanPath === "/api/admin/users") {
+    const q = (params.get("q") || "").toLowerCase();
+    const list = [
+      ...(state.user
+        ? [
+            {
+              id: state.user.id,
+              email: state.user.email,
+              username: state.user.username,
+              display_name: state.user.display_name,
+              token_balance: state.user.token_balance,
+              has_active_subscription: state.user.has_active_subscription,
+              is_admin: true,
+              is_active: true,
+              created_at: state.user.created_at,
+            },
+          ]
+        : []),
+      {
+        id: "studio-1",
+        email: "studio@melobit.ru",
+        username: "melobit_studio",
+        display_name: "MeloBit Studio",
+        token_balance: 156,
+        has_active_subscription: true,
+        is_admin: false,
+        is_active: true,
+        created_at: new Date().toISOString(),
+      },
+    ];
+    return (q ? list.filter((u) => u.email.toLowerCase().includes(q) || u.display_name.toLowerCase().includes(q)) : list) as T;
+  }
+
+  const adminTokMatch = cleanPath.match(/^\/api\/admin\/users\/([^/]+)\/tokens$/);
+  if (adminTokMatch && method === "POST") {
+    const uid = adminTokMatch[1];
+    const delta = Number(body.amount || 0);
+    if (state.user && state.user.id === uid) {
+      state.user.token_balance = Math.max(0, state.user.token_balance + delta);
+      saveState(state);
+      return { user_id: uid, token_balance: state.user.token_balance, delta } as T;
+    }
+    return { user_id: uid, token_balance: Math.max(0, 156 + delta), delta } as T;
+  }
+
+  if (cleanPath === "/api/admin/payments") {
+    return [
+      {
+        inv_id: 1009,
+        user_email: state.user?.email || "client@example.ru",
+        tariff_code: "pack_single",
+        payment_type: "token_pack",
+        amount_rub: 149,
+        tokens_amount: 12,
+        status: "paid",
+        provider: "robokassa",
+        paid_at: new Date().toISOString(),
+        created_at: new Date().toISOString(),
+      },
+      {
+        inv_id: 1008,
+        user_email: "studio@melobit.ru",
+        tariff_code: "monthly_pro",
+        payment_type: "subscription",
+        amount_rub: 399,
+        tokens_amount: 48,
+        status: "paid",
+        provider: "robokassa",
+        paid_at: new Date().toISOString(),
+        created_at: new Date().toISOString(),
+      },
+    ] as T;
+  }
+
+  if (cleanPath === "/api/admin/jobs") {
+    return state.jobs.map((j) => ({
+      id: j.id,
+      user_email: state.user?.email || "demo@melobit.ru",
+      mode: j.mode,
+      model_version: j.model_version,
+      title: j.title || j.prompt,
+      tokens_cost: j.tokens_cost,
+      status: j.status,
+      provider_used: j.provider_used || "kie",
+      error_message: j.error_message || null,
+      created_at: j.created_at,
+    })) as T;
   }
 
   return {} as T;

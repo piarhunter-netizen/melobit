@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
-import { Check, Coins, Copy, Crown, ExternalLink, Gift, History, Music, Palette } from "lucide-react";
+import { Check, Coins, Copy, Crown, ExternalLink, Gift, History, Music, Palette, Shield } from "lucide-react";
 import { apiFetch, TokenTransaction, Track, User } from "@/lib/api";
 import { PROFILE_BANNERS } from "@/lib/banners";
 import { useAuth } from "@/context/AuthContext";
@@ -123,13 +123,24 @@ export default function ProfilePage() {
               {user.email}
             </div>
           </div>
-          <Link
-            href={`/u/${encodeURIComponent(user.username)}`}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold hover:underline mt-2"
-            style={{ color: "var(--accent)" }}
-          >
-            Открыть мой публичный профиль <ExternalLink className="w-3.5 h-3.5" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-3 mt-2">
+            <Link
+              href={`/u/${encodeURIComponent(user.username)}`}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold hover:underline"
+              style={{ color: "var(--accent)" }}
+            >
+              Публичный профиль <ExternalLink className="w-3.5 h-3.5" />
+            </Link>
+            {user.is_admin && (
+              <Link
+                href="/admin"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full"
+                style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent)" }}
+              >
+                <Shield className="w-3.5 h-3.5" /> Админ-панель
+              </Link>
+            )}
+          </div>
         </div>
 
         <div

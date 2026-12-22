@@ -4,7 +4,7 @@ from fastapi import FastAPI, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.api import auth, profile, studio, tariffs, tracks, users
+from app.api import admin, auth, profile, studio, tariffs, tracks, users
 from app.core.config import settings
 from app.core.database import init_db
 from app.core.security import decode_access_token
@@ -49,6 +49,7 @@ app.include_router(studio.router)
 app.include_router(tracks.router)
 app.include_router(profile.router)
 app.include_router(users.router)
+app.include_router(admin.router)
 
 
 @app.get("/api/health")

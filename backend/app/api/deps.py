@@ -4,6 +4,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.database import get_db
 from app.core.security import decode_access_token
 from app.models.models import User
@@ -40,6 +41,27 @@ async def get_current_user(
     return user
 
 
+def is_user_admin(user: User) -> bool:
+    if user.is_admin:
+        return True
+    if settings.ADMIN_EMAILS:
+        allowed = {e.strip().lower() for e in settings.ADMIN_EMAILS.split(",") if e.strip()}
+        if user.email.lower() in allowed:
+            return True
+    return False
+
+
+async def get_admin_user(
+    user: User = Depends(get_current_user),
+) -> User:
+    if not is_user_admin(user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Доступ разрешён только администратору",
+        )
+    return user
+
+
 async def build_user_out(db: AsyncSession, user: User) -> UserOut:
     sub = await get_active_subscription(db, user.id)
     return UserOut(
@@ -53,6 +75,7 @@ async def build_user_out(db: AsyncSession, user: User) -> UserOut:
         token_balance=user.token_balance,
         referral_code=user.referral_code,
         has_active_subscription=sub is not None,
+        is_admin=is_user_admin(user),
         subscription=SubscriptionOut.model_validate(sub) if sub else None,
         created_at=user.created_at,
     )

@@ -39,6 +39,7 @@ class UserOut(BaseModel):
     token_balance: int
     referral_code: str
     has_active_subscription: bool = False
+    is_admin: bool = False
     subscription: Optional[SubscriptionOut] = None
     created_at: datetime
 

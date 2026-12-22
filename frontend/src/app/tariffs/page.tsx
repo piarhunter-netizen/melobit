@@ -37,6 +37,8 @@ export default function TariffsPage() {
   }
 
   const sub = data.subscription;
+  const openPacks = data.token_packs.filter((p) => !p.requires_subscription);
+  const proPacks = data.token_packs.filter((p) => p.requires_subscription);
   const packsLocked = data.require_subscription_for_packs && !user?.has_active_subscription;
   const selectedItem =
     selectedCode === sub.code
@@ -189,7 +191,7 @@ export default function TariffsPage() {
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
         <div className="space-y-7">
-          {/* Step 1: Subscription */}
+          {/* Step 1: Quick One-Time Purchase OR PRO Subscription */}
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
               <span
@@ -199,19 +201,70 @@ export default function TariffsPage() {
                 1
               </span>
               <h2 className="text-lg font-bold" style={{ color: "var(--text-heading)" }}>
-                Подписка
+                Быстрый старт или подписка PRO
               </h2>
-              <span
-                className="px-2.5 py-0.5 rounded-full text-[11px] font-medium"
-                style={{
-                  backgroundColor: "var(--bg-card)",
-                  border: "1px solid var(--border-light)",
-                  color: "var(--text-secondary)",
-                }}
-              >
-                обязательная
-              </span>
             </div>
+
+            {openPacks.length > 0 && (
+              <div className="grid sm:grid-cols-1 gap-3">
+                {openPacks.map((pack) => {
+                  const isSelected = selectedCode === pack.code;
+                  return (
+                    <button
+                      key={pack.code}
+                      type="button"
+                      onClick={() => setSelectedCode(pack.code)}
+                      className="w-full text-left rounded-[22px] p-5 transition relative"
+                      style={{
+                        backgroundColor: isSelected ? "var(--accent-soft)" : "var(--bg-card)",
+                        border: isSelected
+                          ? "1.5px solid var(--accent)"
+                          : "1px solid var(--border-light)",
+                      }}
+                    >
+                      <span
+                        className="absolute top-4 right-4 w-5 h-5 rounded-full flex items-center justify-center"
+                        style={{
+                          backgroundColor: isSelected ? "var(--accent)" : "transparent",
+                          border: isSelected ? "none" : "1.5px solid var(--border-input)",
+                          color: "#ffffff",
+                        }}
+                      >
+                        {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                      </span>
+                      <div className="flex flex-wrap items-center justify-between gap-4 pr-8">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-base" style={{ color: "var(--text-heading)" }}>
+                              {pack.name}
+                            </span>
+                            {pack.badge && (
+                              <span
+                                className="px-2.5 py-0.5 rounded-full text-[10px] font-bold"
+                                style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent)" }}
+                              >
+                                {pack.badge}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs mt-1" style={{ color: "var(--text-secondary)" }}>
+                            {pack.description}
+                          </p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div className="text-2xl font-extrabold" style={{ color: "var(--text-heading)" }}>
+                            {pack.price_rub} ₽
+                          </div>
+                          <div className="text-xs font-semibold" style={{ color: "var(--accent)" }}>
+                            {pack.tokens} токенов · {pack.tracks_approx} песни
+                          </div>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             <button
               type="button"
@@ -310,13 +363,14 @@ export default function TariffsPage() {
             </p>
 
             <div className="grid sm:grid-cols-2 gap-3.5">
-              {data.token_packs.map((pack) => {
+              {proPacks.map((pack) => {
                 const isSelected = selectedCode === pack.code;
+                const locked = pack.requires_subscription && packsLocked;
                 return (
                   <button
                     key={pack.code}
                     type="button"
-                    disabled={packsLocked}
+                    disabled={locked}
                     onClick={() => setSelectedCode(pack.code)}
                     className="text-left rounded-[22px] p-5 transition disabled:cursor-not-allowed relative"
                     style={{
@@ -421,7 +475,8 @@ export default function TariffsPage() {
               className="studio-check mt-0.5"
             />
             <span>
-              Нажимая «{payBtnLabel}», я даю согласие на регулярные списания,{" "}
+              Нажимая «{payBtnLabel}», я{" "}
+              {selectedItem.kind === "subscription" ? "даю согласие на регулярные списания, " : "даю согласие на "}
               <Link href="/legal/privacy" className="underline" style={{ color: "var(--accent)" }}>
                 обработку данных
               </Link>{" "}
